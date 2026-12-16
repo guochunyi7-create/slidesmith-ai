@@ -62,3 +62,10 @@ anna-app apps release 1.0.0 --account https://staging.anna.partners
 - 翻页、AI 润色本页、删除、新增页面均正常；
 - 草稿写入 `storage.set` 并触发 `runtime_state_synced`；
 - 导出 PPTX 生成 83,508 字节的有效 ZIP/PPTX blob；HTML 导出正常。
+
+## 真实平台测试记录
+
+- 在 staging 登录真实账号并完成开发者激活（handle `chunyiguo`），通过 `anna-app dev` 连接真实宿主 LLM。
+- 以 3 页简报生成演示稿成功，模型 `anthropic/claude-sonnet-5`，输入 448 tokens / 输出 439 tokens，消耗 **4.56 CU**。
+- 过程中修复了显式 `thinking:false` 与强制推理模型不兼容的问题（现在不传该参数，由宿主按模型能力决定）。
+- 已通过 CLI 上传 bundle（5 个文件，409.3 KB）、cut 版本 `0.1.0`（version_id 1012）并提交审核；当前状态 `pending_review`，待平台管理员批准后即可 `apps release 0.1.0` 上线。
