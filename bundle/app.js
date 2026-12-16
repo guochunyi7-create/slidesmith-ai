@@ -273,7 +273,6 @@ async function callLLM({ systemPrompt, userMessage, maxTokens, temperature = 0.6
     systemPrompt,
     maxTokens,
     temperature,
-    thinking: false,
   }, { timeoutMs: 180000 }));
   const text = result?.content?.text ?? (typeof result?.content === "string" ? result.content : "");
   if (!text) throw new Error("模型没有返回文本，请重试");
