@@ -1,0 +1,30 @@
+{
+  "schema": 4,
+  "tags": ["ppt", "slides", "ai", "presentation", "productivity"],
+  "system_prompt_addendum": "When the user asks for slides, a deck, a presentation or a PPT, open the SlideSmith workspace with open_app_view('main') and pass the topic, audience and any known requirements in payload. SlideSmith generates, edits and exports the actual file.",
+  "ui": {
+    "bundle": {
+      "format": "static-spa",
+      "entry": "index.html",
+      "external_origins": []
+    },
+    "views": [
+      {
+        "name": "main",
+        "title": "SlideSmith · AI 演示工坊",
+        "default": true,
+        "min_size": { "w": 720, "h": 520 },
+        "default_size": { "w": 1280, "h": 820 },
+        "max_size": { "w": 1920, "h": 1200 },
+        "single_instance": true,
+        "summary_template": "演示文稿：{topic}"
+      }
+    ],
+    "csp_overrides": {}
+  },
+  "dev": {
+    "fixtures": ["fixtures/*.jsonl"],
+    "seed_storage": {},
+    "user_id": 1
+  }
+}

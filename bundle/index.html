@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SlideSmith · AI 演示工坊</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./vendor/pptxgen.min.js"></script>
+</head>
+<body>
+  <div id="offlineBanner" class="offline-banner" hidden>
+    离线预览模式：未连接 Anna 宿主，AI 生成使用本地演示数据。发布到 Anna 后将使用真实模型。
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      <span class="brand-text"><strong>SlideSmith</strong><small>AI 演示工坊</small></span>
+    </div>
+    <div class="deck-title-wrap">
+      <input id="deckTitle" class="deck-title" value="未命名演示文稿" maxlength="80" aria-label="演示文稿标题" />
+      <span id="saveState" class="save-state">已自动保存</span>
+    </div>
+    <div class="top-actions">
+      <span id="quotaBadge" class="quota-badge" hidden></span>
+      <button id="btnGenerate" class="btn btn-primary" type="button"><span class="spark">✦</span> AI 生成全稿</button>
+      <button id="btnPptx" class="btn" type="button">导出 PPTX</button>
+      <button id="btnHtml" class="btn" type="button">导出 HTML</button>
+      <button id="btnPrint" class="btn btn-quiet" type="button">打印 / PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel brief-panel" aria-label="内容简报">
+      <div class="panel-head">
+        <h2>内容简报</h2>
+        <span class="step">01 / BRIEF</span>
+      </div>
+
+      <label class="field">
+        <span>主题 / 素材</span>
+        <textarea id="topic" rows="4" placeholder="例如：向投资人介绍一款面向设计师的 AI PPT 工具，重点讲清楚市场痛点、产品差异化和商业模式"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field"><span>目标受众</span><input id="audience" value="投资人" placeholder="客户 / 团队 / 学生" /></label>
+        <label class="field"><span>汇报目标</span><input id="goal" value="争取下一轮融资" placeholder="说服 / 汇报 / 教学" /></label>
+      </div>
+
+      <div class="field-row">
+        <label class="field"><span>语气</span><select id="tone">
+          <option value="专业克制">专业克制</option>
+          <option value="富有感染力">富有感染力</option>
+          <option value="简洁直接">简洁直接</option>
+          <option value="学术严谨">学术严谨</option>
+          <option value="轻松亲切">轻松亲切</option>
+        </select></label>
+        <label class="field"><span>视觉风格</span><select id="style">
+          <option value="商务">商务</option>
+          <option value="科技">科技</option>
+          <option value="学术">学术</option>
+          <option value="创意">创意</option>
+          <option value="极简">极简</option>
+        </select></label>
+      </div>
+
+      <div class="field-row">
+        <label class="field"><span>语言</span><select id="language">
+          <option value="中文">中文</option>
+          <option value="English">English</option>
+          <option value="中英双语">中英双语</option>
+        </select></label>
+        <label class="field"><span>页数</span><input id="slideCount" type="number" min="3" max="16" value="8" /></label>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">试试这些</span>
+        <button class="chip" type="button" data-topic="用 8 页讲清楚 2026 年 AI Agent 行业的机会与挑战，给产品团队做内部分享">AI Agent 行业</button>
+        <button class="chip" type="button" data-topic="向客户提案：为连锁咖啡品牌做会员增长方案，包含现状洞察、策略与预期效果">客户提案</button>
+        <button class="chip" type="button" data-topic="把一篇关于时间管理的读书笔记做成 6 页读书分享，观点要有反差感">读书分享</button>
+      </div>
+
+      <p class="tip">生成调用 Anna 平台模型，消耗你自己的额度。默认一次生成全稿；单页润色只消耗很少额度。</p>
+    </aside>
+
+    <section class="stage-panel" aria-label="幻灯片画布">
+      <div class="stage-toolbar">
+        <button id="prev" class="icon-btn" type="button" title="上一页">‹</button>
+        <span id="pageIndicator" class="page-indicator">1 / 1</span>
+        <button id="next" class="icon-btn" type="button" title="下一页">›</button>
+        <span class="toolbar-divider"></span>
+        <button id="btnAdd" class="tool-btn" type="button">＋ 新页</button>
+        <button id="btnDup" class="tool-btn" type="button">复制</button>
+        <button id="btnUp" class="icon-btn" type="button" title="上移">↑</button>
+        <button id="btnDown" class="icon-btn" type="button" title="下移">↓</button>
+        <button id="btnDelete" class="tool-btn danger" type="button">删除</button>
+        <span class="toolbar-spacer"></span>
+        <span id="stageStatus" class="stage-status">准备就绪</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <div id="slideCanvas" class="slide-canvas" aria-live="polite"></div>
+      </div>
+
+      <div id="thumbs" class="thumbs" aria-label="页面缩略图"></div>
+    </section>
+
+    <aside class="panel editor-panel" aria-label="本页编辑">
+      <div class="panel-head">
+        <h2>本页编辑</h2>
+        <span class="step" id="layoutHint">02 / EDIT</span>
+      </div>
+
+      <label class="field"><span>版式</span><select id="editLayout">
+        <option value="cover">封面</option>
+        <option value="bullets">要点</option>
+        <option value="split">左右分栏</option>
+        <option value="stat">数据强调</option>
+        <option value="quote">金句</option>
+        <option value="closing">结尾</option>
+      </select></label>
+      <label class="field"><span>标题</span><input id="editTitle" placeholder="页面标题" /></label>
+      <label class="field"><span>副标题 / 导语</span><input id="editSubtitle" placeholder="可选" /></label>
+      <label class="field"><span>要点（每行一条）</span><textarea id="editBullets" rows="7" placeholder="一行一个要点"></textarea></label>
+      <label class="field"><span>演讲者备注</span><textarea id="editNote" rows="4" placeholder="这一页要讲什么、强调什么"></textarea></label>
+
+      <button id="btnRewrite" class="btn btn-subtle" type="button"><span class="spark">✦</span> AI 润色本页</button>
+      <p class="panel-foot">修改会自动保存回 Anna 工作台，重新打开窗口时仍在。</p>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
